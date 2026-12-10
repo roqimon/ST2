@@ -45,7 +45,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261210_compact3" />
-  <link rel="stylesheet" href="surat-tugas.css?v=20261210_lembur55" />
+  <link rel="stylesheet" href="surat-tugas.css?v=20261210_lembur56" />
 </head>
 <body>
 
@@ -590,7 +590,7 @@
     <div class="lembur-hero" aria-label="Ringkasan lembur bulanan">
       <div class="lembur-hero-top">
         <div class="lembur-period">
-          <span class="lembur-period-caption">Periode lembur</span>
+          <span class="sr-only">Periode lembur</span>
           <div id="lembur-month-label" class="lembur-month-title">Memuat periode...</div>
         </div>
         <div class="lembur-month-nav" role="group" aria-label="Pilih bulan lembur">
@@ -601,21 +601,21 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         </div>
+        <button type="button" id="btn-lembur-sync-absen" class="lembur-sync-pill" aria-label="Tarik Absen" title="Tarik Absen">
+          <svg class="lembur-sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>Tarik Absen</span>
+        </button>
       </div>
       <div class="lembur-hero-main">
         <div class="lembur-hours-block">
           <span class="lembur-period-caption">Total jam lembur</span>
           <div id="lembur-kpi-hours" class="lembur-hours-value">0.0 jam</div>
         </div>
-        <button type="button" id="btn-lembur-sync-absen" class="lembur-sync-pill">
-          <svg class="lembur-sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          <span>Tarik Absen</span>
-        </button>
+        <div class="lembur-factor-summary" title="Total dari SPL BP NET aktif yang seluruh tanggalnya berada di bulan ini. Draft, SPL ditolak/dibatalkan, dan SPL lintas bulan tidak dijumlahkan.">
+          <div class="lembur-factor-main"><span>Total Faktor BP NET</span><strong id="lembur-kpi-factor">—</strong></div>
+        </div>
       </div>
-      <div class="lembur-factor-summary" title="Total dari SPL BP NET aktif yang seluruh tanggalnya berada di bulan ini. Draft, SPL ditolak/dibatalkan, dan SPL lintas bulan tidak dijumlahkan.">
-        <div class="lembur-factor-main"><span>Total Faktor BP NET</span><strong id="lembur-kpi-factor">—</strong></div>
-        <span id="lembur-factor-note">Belum tersedia · tekan Tarik Absen</span>
-      </div>
+      <span id="lembur-factor-note">Belum tersedia · tekan Tarik Absen</span>
       <div class="lembur-kpi-grid">
         <div class="lembur-kpi-box">
           <div class="lembur-kpi-label"><span class="lembur-status-dot" aria-hidden="true"></span>Siap diajukan</div>

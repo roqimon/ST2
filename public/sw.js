@@ -1,4 +1,4 @@
-const CACHE_NAME = 'st2-v55-lembur-factor';
+const CACHE_NAME = 'st2-v56-lembur-compact';
 const APP_SHELL = [
   './',
   './index.html',
