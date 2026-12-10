@@ -465,7 +465,9 @@ async function refreshLocalCacheFromServer() {
       const nextSnapshot = JSON.stringify(newList || []);
       cachedStPickerList = newList;
       if (prevSnapshot !== nextSnapshot) {
-        if (!currentSt && newList.length > 0) {
+        if (window.isViewingNonSt) {
+          await loadNonStDetail();
+        } else if (!currentSt && newList.length > 0) {
           await loadStDetail(newList[0].id);
         } else if (currentSt) {
           await loadStDetail(currentSt.id);
@@ -571,8 +573,13 @@ async function loadInitialData() {
     const res = await fetch('/api/st');
     const list = await res.json();
     cachedStPickerList = list;
+    const savedSelection = localStorage.getItem('st_selected_id');
+    if (savedSelection === 'non-st') {
+      await loadNonStDetail();
+      return;
+    }
     if (list.length > 0) {
-      const savedStId = Number(localStorage.getItem('st_selected_id') || 0);
+      const savedStId = Number(savedSelection || 0);
       const savedSt = savedStId ? list.find(s => Number(s.id) === savedStId) : null;
       const activeSt = list.find(s => typeof isStFinished === 'function' ? !isStFinished(s) : true);
       const targetSt = savedSt || activeSt || list[0];
@@ -780,6 +787,7 @@ async function loadStDetail(stId) {
     const data = await res.json();
     currentSt = data.st;
     currentDays = data.days;
+    localStorage.setItem('st_selected_id', String(currentSt.id));
 
     // Load all expenses for this ST
     const expRes = await fetch(`/api/expenses?st_id=${stId}`);
@@ -1068,6 +1076,8 @@ async function loadStDetail(stId) {
 }
 
 async function loadNonStDetail() {
+  window.isViewingNonSt = true;
+  localStorage.setItem('st_selected_id', 'non-st');
   try {
     await checkUnassignedExpenses();
     const list = Array.isArray(unassignedExpensesList) ? unassignedExpensesList : [];
@@ -6505,7 +6515,9 @@ function setupEventListeners() {
       } catch(e) {}
 
       // Refresh data tampilan
-      if (currentSt) {
+      if (window.isViewingNonSt) {
+        await loadNonStDetail();
+      } else if (currentSt) {
         await loadStDetail(currentSt.id);
       } else {
         await loadInitialData();
@@ -9972,6 +9984,7 @@ function syncEditorRowsFromMonthCandidates(options = {}) {
     if (prev && !prev.already_requested) {
       return {
         ...prev,
+        selected: options.selectAll ? true : prev.selected,
         min_start_time: minStart,
         max_end_time: maxEnd,
         source_clock_in: clockIn || prev.source_clock_in || '',
@@ -9982,7 +9995,7 @@ function syncEditorRowsFromMonthCandidates(options = {}) {
       };
     }
 
-    const defaultSelected = editId ? Boolean(isEditSelected) : true;
+    const defaultSelected = options.selectAll || !editId || Boolean(isEditSelected);
     return {
       work_date: workDate,
       day_name: dayName,
@@ -10081,6 +10094,17 @@ function renderLemburHolidays() {
   });
 }
 
+function updateLemburSelectionSummary() {
+  const selected = lemburEditorRows.filter(row => row.selected && !row.already_requested);
+  const ready = selected.filter(row => String(row.keperluan || '').trim());
+  const skipped = selected.length - ready.length;
+  const totalMins = ready.reduce((sum, row) => sum + Math.max(0, computeLemburRowMinutes(row.start_time, row.end_time)), 0);
+  const summary = document.getElementById('lembur-editor-summary');
+  if (summary) summary.textContent = `${ready.length} hari siap • ${Math.floor(totalMins / 60)}j ${totalMins % 60}m${skipped ? ` • ${skipped} tanpa uraian dilewati` : ''}`;
+  const button = document.getElementById('btn-lembur-submit-bitrix');
+  if (button) button.textContent = `Ajukan (${ready.length})`;
+}
+
 function renderLemburReadyCards() {
   const container = document.getElementById('lembur-ready-cards');
   const summaryEl = document.getElementById('lembur-editor-summary');
@@ -10114,12 +10138,9 @@ function renderLemburReadyCards() {
   }
 
   let selectedCount = 0;
-  let totalMins = 0;
   for (const r of lemburEditorRows) {
     if (r.selected && !r.already_requested) {
       selectedCount++;
-      const m = computeLemburRowMinutes(r.start_time, r.end_time);
-      if (m > 0) totalMins += m;
     }
   }
   if (bulkTools) bulkTools.style.display = selectedCount >= 2 ? 'flex' : 'none';
@@ -10229,12 +10250,7 @@ function renderLemburReadyCards() {
     `;
   }).join('');
 
-  if (summaryEl) {
-    summaryEl.textContent = `${selectedCount} hari dipilih • ${Math.floor(totalMins / 60)}j ${totalMins % 60}m`;
-  }
-  if (submitBtn) {
-    submitBtn.textContent = `Ajukan (${selectedCount})`;
-  }
+  updateLemburSelectionSummary();
 
   container.querySelectorAll('.lembur-ready-check').forEach((chk) => {
     chk.addEventListener('change', () => {
@@ -10287,6 +10303,7 @@ function renderLemburReadyCards() {
   container.querySelectorAll('.lembur-row-keperluan').forEach((inp) => {
     inp.addEventListener('input', () => {
       lemburEditorRows[Number(inp.dataset.idx)].keperluan = inp.value;
+      updateLemburSelectionSummary();
     });
     inp.addEventListener('change', () => {
       const idx = Number(inp.dataset.idx);
@@ -10298,6 +10315,7 @@ function renderLemburReadyCards() {
         inp.value = normalized;
       }
       row.keperluan = inp.value;
+      updateLemburSelectionSummary();
     });
   });
   container.querySelectorAll('.btn-lembur-pick-wo').forEach((btn) => {
@@ -10501,8 +10519,8 @@ async function loadLemburPageData(syncOptions = {}) {
 
 async function openLemburPage() {
   showInlinePage('lembur');
-  setLemburSubTab(lemburSubTab);
-  await loadLemburPageData();
+  setLemburSubTab('ready');
+  await loadLemburPageData({ selectAll: true });
 }
 
 async function saveLemburEditorToServer() {
@@ -10511,7 +10529,11 @@ async function saveLemburEditorToServer() {
   if (selectedRows.length === 0) {
     throw new Error('Centang minimal 1 tanggal lembur yang belum pernah diajukan.');
   }
-  for (const row of selectedRows) {
+  const readyRows = selectedRows.filter(row => String(row.keperluan || '').trim());
+  if (readyRows.length === 0) {
+    throw new Error('Isi uraian pekerjaan minimal 1 tanggal. Tanggal tanpa uraian dilewati dan dapat diajukan nanti.');
+  }
+  for (const row of readyRows) {
     const linkedWo = row.wo_number ? (allMasterWos || []).find((w) => w.wo_number === row.wo_number) || null : null;
     row.keperluan = ensureCustomerEntityInText(row.keperluan, linkedWo);
     const check = validateLemburRowAttendance(row);
@@ -10523,14 +10545,14 @@ async function saveLemburEditorToServer() {
     }
   }
   const editId = document.getElementById('lembur-edit-id')?.value;
-  const targetDraftId = editId || (selectedRows.find((r) => r.is_draft && r.draft_id)?.draft_id || '');
+  const targetDraftId = editId || (readyRows.find((r) => r.is_draft && r.draft_id)?.draft_id || '');
   const endpoint = targetDraftId ? `/api/lembur/${targetDraftId}` : '/api/lembur';
   const method = targetDraftId ? 'PUT' : 'POST';
 
   const res = await fetch(endpoint, {
     method,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ items: selectedRows }),
+    body: JSON.stringify({ items: readyRows }),
   });
   const data = await res.json();
   if (!res.ok) {

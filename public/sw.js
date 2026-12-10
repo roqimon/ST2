@@ -1,4 +1,4 @@
-const CACHE_NAME = 'st2-v51-nonst-match';
+const CACHE_NAME = 'st2-v52-selection-lembur';
 const APP_SHELL = [
   './',
   './index.html',
