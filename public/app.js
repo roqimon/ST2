@@ -1075,16 +1075,16 @@ async function loadNonStDetail() {
 
     const balanceSec = document.querySelector('section.balance');
     if (balanceSec) {
-      balanceSec.style.borderColor = '#ea580c';
-      balanceSec.style.background = 'linear-gradient(135deg, #7c2d12 0%, #c2410c 55%, #ea580c 100%)';
+      balanceSec.style.borderColor = '';
+      balanceSec.style.background = '';
     }
 
     const badgeEl = document.getElementById('st-number-badge');
     if (badgeEl) {
-      badgeEl.textContent = 'Non-ST (Staging)';
-      badgeEl.style.background = 'rgba(255,255,255,0.18)';
-      badgeEl.style.color = '#ffffff';
-      badgeEl.style.borderColor = 'rgba(255,255,255,0.35)';
+      badgeEl.textContent = 'Non-ST';
+      badgeEl.style.background = '';
+      badgeEl.style.color = '';
+      badgeEl.style.borderColor = '';
     }
 
     const uniqueDates = [...new Set(list.map(i => i.date).filter(Boolean))].sort();
@@ -1107,7 +1107,8 @@ async function loadNonStDetail() {
     const remainValEl = document.getElementById('st-remain-val');
     if (remainValEl) {
       remainValEl.textContent = fmtRp(totalNonSt);
-      remainValEl.style.color = '#ffffff';
+      remainValEl.className = 'balance-remain-val';
+      remainValEl.style.color = '';
     }
 
     const pctEl = document.getElementById('st-usage-pct');
@@ -1116,7 +1117,7 @@ async function loadNonStDetail() {
     const fillEl = document.getElementById('st-usage-fill');
     if (fillEl) {
       fillEl.style.width = list.length > 0 ? '100%' : '0%';
-      fillEl.style.background = '#fdba74';
+      fillEl.style.background = '';
     }
 
     const splitLabels = document.querySelectorAll('section.balance .balance-split .balance-col .label');
@@ -1138,7 +1139,7 @@ async function loadNonStDetail() {
     if (btnDeklarasi) {
       btnDeklarasi.style.display = '';
       btnDeklarasi.innerHTML = '<span>🔗</span><span>Tautkan ke ST</span>';
-      btnDeklarasi.style.background = '#ea580c';
+      btnDeklarasi.style.background = '';
       btnDeklarasi.onclick = (e) => {
         e.preventDefault();
         if (typeof openStagingModal === 'function') openStagingModal();
@@ -1868,7 +1869,9 @@ window.executeBulkDelete = async function() {
 
 function toggleAllDayAccordions(expand) {
   if (expand) {
-    expandedDayIds = new Set(currentDays.map(d => d.id));
+    expandedDayIds = new Set(window.isViewingNonSt
+      ? unassignedExpensesList.map(item => 'nonst-' + (item.date || 'Tanpa Tanggal'))
+      : currentDays.map(d => d.id));
   } else {
     expandedDayIds.clear();
   }
@@ -1876,6 +1879,10 @@ function toggleAllDayAccordions(expand) {
 }
 
 function renderStHierarchy() {
+  if (window.isViewingNonSt) {
+    renderNonStHierarchy(unassignedExpensesList);
+    return;
+  }
   const container = document.getElementById('st-hierarchy-container');
   container.innerHTML = '';
 
@@ -2054,7 +2061,7 @@ function renderStHierarchy() {
           : '<span style="font-size:10px; color:var(--muted);">Tanpa Nota</span>';
 
         const itemTitle = `${displayCategory(exp.category)} · ${exp.wo_number ? String(exp.wo_number) : 'Tanpa WO'}`;
-        const itemMeta = (exp.keterangan || '').trim();
+        const itemMeta = getExpenseDetailText(exp);
 
         const checkboxHtml = isBulkSelectMode
           ? `<input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation();" onchange="if(this.checked) selectedExpenseIds.add(${exp.id}); else selectedExpenseIds.delete(${exp.id}); updateBulkActionBar(); renderStHierarchy();" style="width:18px; height:18px; accent-color:#2563eb; cursor:pointer; flex-shrink:0;" />`
@@ -2085,6 +2092,15 @@ function renderStHierarchy() {
 
 }
 
+function getExpenseDetailText(exp) {
+  const wo = exp.wo_number
+    ? allMasterWos.find(item => String(item.wo_number) === String(exp.wo_number))
+    : null;
+  const job = String(wo?.job_description || exp.job_description || '').trim();
+  const notes = String(exp.keterangan || exp.description || '').trim();
+  return [...new Set([job, notes].filter(Boolean))].join(' · ');
+}
+
 function renderNonStHierarchy(list) {
   const container = document.getElementById("st-hierarchy-container");
   if (!container) return;
@@ -2092,10 +2108,12 @@ function renderNonStHierarchy(list) {
 
   if (!list || list.length === 0) {
     container.innerHTML = `
-      <div style="padding:28px 16px; text-align:center; background:#fff7ed; border:1px solid #fed7aa; border-radius:16px; margin:8px 0;">
-        <div style="font-size:28px; margin-bottom:8px;">✨</div>
-        <div style="font-weight:750; font-size:13.5px; color:#9a3412; margin-bottom:4px;">Tidak ada pengeluaran Non-ST</div>
-        <div style="color:#64748b; font-size:12px;">Semua nota sudah ditautkan ke ST.</div>
+      <div class="st-days-unified">
+        <div class="st-days-unified-head"><span class="st-days-unified-title">Pengeluaran</span></div>
+        <div style="padding:18px 14px; text-align:center; color:var(--muted); font-size:12px;">
+          <div style="font-weight:700; color:#475569; margin-bottom:4px;">Tidak ada pengeluaran Non-ST</div>
+          <div style="font-size:11px;">Semua nota sudah ditautkan ke ST.</div>
+        </div>
       </div>`;
     return;
   }
@@ -2111,19 +2129,17 @@ function renderNonStHierarchy(list) {
 
   const unifiedList = document.createElement("div");
   unifiedList.className = "st-days-unified";
-  unifiedList.style.borderColor = "#fed7aa";
+  const allExpanded = sortedDates.every(date => expandedDayIds.has('nonst-' + date));
 
   const unifiedHead = document.createElement("div");
   unifiedHead.className = "st-days-unified-head";
-  unifiedHead.style.background = "#fff7ed";
-  unifiedHead.style.borderBottomColor = "#fed7aa";
   unifiedHead.innerHTML = `
     <div class="st-days-unified-title-wrap">
-      <span class="st-days-unified-title" style="color:#9a3412;">Rincian Non-ST</span>
-      <span class="st-days-unified-count" style="background:#ffedd5; color:#c2410c;">${sortedDates.length} Hari</span>
+      <span class="st-days-unified-title">Pengeluaran</span>
+      <span class="st-days-unified-count">${sortedDates.length} Hari</span>
     </div>
-    <button type="button" class="st-days-unified-action" style="color:#c2410c;" onclick="if(typeof openStagingModal==='function') openStagingModal();">
-      🔗 Tautkan ke ST
+    <button type="button" class="st-days-unified-action" onclick="toggleAllDayAccordions(${!allExpanded})">
+      ${allExpanded ? 'Ringkas' : 'Lihat semua'}
     </button>
   `;
   unifiedList.appendChild(unifiedHead);
@@ -2135,7 +2151,11 @@ function renderNonStHierarchy(list) {
     const isExpanded = expandedDayIds.has(groupKey);
 
     const card = document.createElement("div");
-    card.className = `date-group ${isExpanded ? "expanded" : ""}`;
+    card.className = `date-group has-tx ${isExpanded ? "expanded" : ""}`;
+    const date = new Date(dateStr + 'T00:00:00');
+    const dateLabel = Number.isNaN(date.getTime())
+      ? dateStr
+      : `${dayNames[date.getDay()]}, ${date.getDate()} ${monthNames[date.getMonth()]}`;
 
     const header = document.createElement("div");
     header.className = "date-group-header";
@@ -2143,13 +2163,12 @@ function renderNonStHierarchy(list) {
     header.innerHTML = `
       <div class="date-header-left">
         <span class="date-chevron">▶</span>
-        <div class="date-badge" style="background:#ffedd5; color:#9a3412;">
-          ${typeof fmtDate === "function" ? fmtDate(dateStr) : dateStr}
+        <div class="date-badge">
+          ${escapeHtml(dateLabel)}
         </div>
       </div>
-      <div class="date-right-box">
-        <span style="font-size:10.5px; color:#64748b; font-weight:700; margin-right:4px;">${items.length} Nota</span>
-        <div class="date-total" style="color:#9a3412;">${fmtRp(dayTotal)}</div>
+      <div class="date-right-box" style="display:flex; align-items:center;">
+        <div class="date-total">${fmtRp(dayTotal)}</div>
       </div>
     `;
     card.appendChild(header);
@@ -2169,9 +2188,8 @@ function renderNonStHierarchy(list) {
       const receiptHtml = exp.receipt_path
         ? `<a href="${authUploadUrl(exp.receipt_path)}" target="_blank" onclick="event.stopPropagation();" class="tag-nota" title="Lihat nota" aria-label="Lihat nota"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m5 17 5-5 3.2 3 2.2-2 3.6 4"/></svg><span>Nota</span></a>`
         : '<span style="font-size:10px; color:var(--muted);">Tanpa Nota</span>';
-      const ketText = exp.keterangan || exp.description || "";
       const itemTitle = `${typeof displayCategory === "function" ? displayCategory(exp.category) : (exp.category || "Lainnya")} · ${exp.wo_number ? String(exp.wo_number) : 'Tanpa WO'}`;
-      const itemMeta = ketText.trim();
+      const itemMeta = getExpenseDetailText(exp);
 
       row.innerHTML = `
         <div class="tx-left">

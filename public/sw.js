@@ -1,4 +1,4 @@
-const CACHE_NAME = 'st2-v50-compact';
+const CACHE_NAME = 'st2-v51-nonst-match';
 const APP_SHELL = [
   './',
   './index.html',
