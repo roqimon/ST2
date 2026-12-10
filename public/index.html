@@ -45,7 +45,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261210_compact3" />
-  <link rel="stylesheet" href="surat-tugas.css?v=20261210_compact3" />
+  <link rel="stylesheet" href="surat-tugas.css?v=20261210_lembur54" />
 </head>
 <body>
 
@@ -587,17 +587,25 @@
     </div>
 
     <!-- Hero Period Switcher + KPI + Tarik Absen -->
-    <div class="lembur-hero">
-      <svg class="st-card-engraving" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".7"><path d="M80 300C380 300 410 240 600 100M100 310C390 300 440 245 600 115M120 320C400 310 450 250 600 130M140 330C420 310 460 260 600 145M160 340C440 320 470 265 600 160M180 350C460 330 480 275 600 175M200 360C480 340 490 280 600 190"/></g></svg>
+    <div class="lembur-hero" aria-label="Ringkasan lembur bulanan">
       <div class="lembur-hero-top">
+        <div class="lembur-period">
+          <span class="lembur-period-caption">Periode lembur</span>
+          <div id="lembur-month-label" class="lembur-month-title">Memuat periode...</div>
+        </div>
         <div class="lembur-month-nav" role="group" aria-label="Pilih bulan lembur">
           <button type="button" id="btn-lembur-prev-month" class="lembur-month-btn" title="Bulan Sebelumnya" aria-label="Bulan Sebelumnya">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
-          <div id="lembur-month-label" class="lembur-month-title">November 2026</div>
           <button type="button" id="btn-lembur-next-month" class="lembur-month-btn" title="Bulan Berikutnya" aria-label="Bulan Berikutnya">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
           </button>
+        </div>
+      </div>
+      <div class="lembur-hero-main">
+        <div class="lembur-hours-block">
+          <span class="lembur-period-caption">Total jam lembur</span>
+          <div id="lembur-kpi-hours" class="lembur-hours-value">0.0 jam</div>
         </div>
         <button type="button" id="btn-lembur-sync-absen" class="lembur-sync-pill">
           <svg class="lembur-sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
@@ -606,16 +614,12 @@
       </div>
       <div class="lembur-kpi-grid">
         <div class="lembur-kpi-box">
-          <div class="lembur-kpi-label">Siap Ajukan</div>
+          <div class="lembur-kpi-label"><span class="lembur-status-dot" aria-hidden="true"></span>Siap diajukan</div>
           <div class="lembur-kpi-val lembur-kpi-val--ready" id="lembur-kpi-ready">0 hari</div>
         </div>
         <div class="lembur-kpi-box">
-          <div class="lembur-kpi-label">Sudah Ajukan</div>
+          <div class="lembur-kpi-label"><span class="lembur-status-dot lembur-status-dot--done" aria-hidden="true"></span>Sudah diajukan</div>
           <div class="lembur-kpi-val lembur-kpi-val--done" id="lembur-kpi-done">0 hari</div>
-        </div>
-        <div class="lembur-kpi-box">
-          <div class="lembur-kpi-label">Total Jam</div>
-          <div class="lembur-kpi-val" id="lembur-kpi-hours">0.0 jam</div>
         </div>
       </div>
       <div id="lembur-absen-status" class="lembur-absen-status" style="display:none;"></div>

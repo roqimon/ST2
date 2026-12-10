@@ -15,22 +15,52 @@
 .balance::before { content:''; position:absolute; inset:0; width:auto; height:auto; border-radius:inherit; background:linear-gradient(140deg,rgba(255,255,255,.035),transparent 45%); pointer-events:none; }
 .balance::after { display:none; }
 .st-card-engraving { position:absolute; inset:0; width:100%; height:100%; color:#3792dc; opacity:.65; pointer-events:none; }
-.lembur-hero {
-  isolation:isolate;
-  border:1px solid #213e5e;
-  border-radius:19px;
-  background:repeating-linear-gradient(147deg,transparent 0 2px,rgba(149,200,255,.025) 2px 3px),radial-gradient(ellipse at 40% 0,rgba(22,105,178,.42),transparent 65%),linear-gradient(125deg,#0b203c,#041327 70%,#071c34);
-  box-shadow:0 9px 15px -6px rgba(0,13,31,.45),inset 0 1px 1px #519ada;
+/* Self-contained card styling: production and local base styles may differ. */
+.lembur-page .lembur-page-title { font-size:18px; line-height:1.25; font-weight:650; letter-spacing:-.45px; }
+.lembur-page .lembur-hero {
+  position:relative; isolation:isolate; overflow:hidden;
+  margin:0 0 16px; padding:20px; border:1px solid #294c6e; border-radius:22px;
+  color:#f5f9ff; background:radial-gradient(ellipse at 100% 15%,rgba(28,124,173,.3),transparent 65%),linear-gradient(115deg,#122d49,#081c32 75%);
+  box-shadow:0 10px 24px -14px rgba(8,30,54,.65),inset 0 1px 0 rgba(186,219,246,.15);
 }
-.lembur-hero::before {
-  inset:0;
-  width:auto;
-  height:auto;
-  border-radius:inherit;
-  background:linear-gradient(140deg,rgba(255,255,255,.035),transparent 45%);
+.lembur-page .lembur-hero::before {
+  content:''; position:absolute; inset:0; width:auto; height:auto; border-radius:inherit;
+  background:repeating-linear-gradient(125deg,transparent 0 4px,rgba(182,221,247,.018) 4px 5px);
+  pointer-events:none; z-index:0;
 }
-.lembur-hero::after { display:none; }
-.lembur-hero .lembur-absen-status { position:relative; z-index:1; }
+.lembur-page .lembur-hero::after {
+  content:''; display:block; position:absolute; inset:auto -150px -205px auto;
+  width:360px; height:360px; border:1px solid rgba(140,212,245,.12); border-radius:50%;
+  background:none; box-shadow:0 0 0 28px rgba(140,212,245,.035),0 0 0 56px rgba(140,212,245,.025);
+  pointer-events:none; z-index:0;
+}
+.lembur-page .lembur-hero > * { position:relative; z-index:1; }
+.lembur-page .lembur-hero-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:12px; }
+.lembur-page .lembur-period { min-width:0; }
+.lembur-page .lembur-period-caption { display:block; color:#a7bfd4; font-size:11px; line-height:1.4; font-weight:450; letter-spacing:.1px; }
+.lembur-page .lembur-month-title { min-width:0; margin:3px 0 0; padding:0; text-align:left; font-size:19px; line-height:1.3; letter-spacing:-.45px; font-weight:650; color:#f5f9ff; }
+.lembur-page .lembur-month-nav { display:flex; flex:0 0 auto; align-items:center; gap:7px; }
+.lembur-page .lembur-month-btn { width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; border:1px solid rgba(188,218,241,.22); background:rgba(216,239,255,.07); color:#e4f2ff; box-shadow:none; backdrop-filter:none; }
+.lembur-page .lembur-month-btn:hover { background:rgba(216,239,255,.15); }
+.lembur-page .lembur-hero-main { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:22px 0 19px; }
+.lembur-page .lembur-hours-value { margin-top:4px; color:#fff; font-size:34px; line-height:1.12; font-weight:650; letter-spacing:-1.2px; font-variant-numeric:tabular-nums; }
+.lembur-page .lembur-sync-pill { display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:0 0 auto; min-height:38px; padding:0 12px; border:1px solid #d9eaff; border-radius:11px; background:#e6f1fc; color:#143c60; font-family:inherit; font-size:11px; font-weight:650; white-space:nowrap; box-shadow:0 3px 8px rgba(0,0,0,.08); }
+.lembur-page .lembur-sync-pill:hover { background:#fff; }
+.lembur-page .lembur-month-btn:focus-visible,.lembur-page .lembur-sync-pill:focus-visible { outline:2px solid #a6d9ff; outline-offset:3px; }
+.lembur-page .lembur-kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:0; padding-top:14px; border-top:1px solid rgba(189,217,239,.18); }
+.lembur-page .lembur-kpi-box { min-width:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.lembur-page .lembur-kpi-box + .lembur-kpi-box { padding-left:18px; border-left:1px solid rgba(189,217,239,.18); }
+.lembur-page .lembur-kpi-label { display:flex; align-items:center; gap:6px; font-size:10px; line-height:1.4; font-weight:450; text-transform:none; letter-spacing:0; color:#b6cadd; white-space:normal; overflow:visible; }
+.lembur-page .lembur-status-dot { width:5px; height:5px; flex:0 0 5px; border-radius:50%; background:#72c9fa; }
+.lembur-page .lembur-status-dot--done { background:#78d3b9; }
+.lembur-page .lembur-kpi-val { color:#f5f9ff; margin-top:5px; font-size:18px; line-height:1.3; font-weight:600; letter-spacing:-.35px; font-variant-numeric:tabular-nums; }
+.lembur-page .lembur-absen-status { color:#e4f2ff; }
+@media (max-width:360px) {
+  .lembur-page .lembur-page-title { font-size:16px; }
+  .lembur-page .lembur-hero { padding:16px; }
+  .lembur-page .lembur-month-title { font-size:17px; }
+  .lembur-page .lembur-hours-value { font-size:30px; }
+}
 .balance-header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; column-gap:8px; row-gap:5px; margin:0; }
 .st-card-identity { display:contents; }
 .st-card-list-btn { grid-column:1; grid-row:1; justify-self:start; }
