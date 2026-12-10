@@ -1,4 +1,4 @@
-const CACHE_NAME = 'st2-v52-selection-lembur';
+const CACHE_NAME = 'st2-v53-lembur-card';
 const APP_SHELL = [
   './',
   './index.html',
