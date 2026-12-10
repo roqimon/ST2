@@ -9921,6 +9921,37 @@ window.setLemburSubTab = (tabName) => {
   document.getElementById('lembur-pane-history').style.display = lemburSubTab === 'history' ? 'block' : 'none';
 };
 
+function getLemburBpFactorSummary(requests, month) {
+  let total = 0;
+  let count = 0;
+  const seen = new Set();
+  for (const request of requests) {
+    if (request.source !== 'BP_ESS' || !['PENDING', 'APPROVED'].includes(request.status)) continue;
+    const items = Array.isArray(request.items) ? request.items : [];
+    // A request-wide total cannot be safely split across two months.
+    if (!items.length || !items.every(item => String(item.work_date || '').startsWith(month + '-'))) continue;
+    if (request.total_faktor == null || String(request.total_faktor).trim() === '') continue;
+    const value = Number(request.total_faktor);
+    if (!Number.isFinite(value) || value < 0) continue;
+    const key = request.ess_lembur_id || request.no_registrasi || request.id;
+    if (key != null && seen.has(String(key))) continue;
+    if (key != null) seen.add(String(key));
+    total += value;
+    count++;
+  }
+  return { total: count ? Math.round(total * 100) / 100 : null, count };
+}
+
+function getLemburFactorLabel(request) {
+  if (request.source === 'BP_ESS') return 'Faktor BP NET';
+  return request.status === 'DRAFT' ? 'Estimasi faktor' : 'Faktor tersimpan';
+}
+
+function formatLemburFactor(value) {
+  if (value == null || String(value).trim() === '' || !Number.isFinite(Number(value))) return '—';
+  return Number(value).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function updateLemburTabCounters() {
   const readyRows = lemburEditorRows.filter((r) => !r.already_requested);
   const doneRows = lemburEditorRows.filter((r) => r.already_requested);
@@ -9941,6 +9972,13 @@ function updateLemburTabCounters() {
   if (kpiReady) kpiReady.textContent = `${readyToSubmitCount} hari`;
   if (kpiDone) kpiDone.textContent = `${doneRows.length} hari`;
   if (kpiHours) kpiHours.textContent = `${(totalMonthMins / 60).toFixed(1)} jam`;
+  const factors = getLemburBpFactorSummary(lemburRequests, lemburMonth);
+  const factorEl = document.getElementById('lembur-kpi-factor');
+  const factorNote = document.getElementById('lembur-factor-note');
+  if (factorEl) factorEl.textContent = formatLemburFactor(factors.total);
+  if (factorNote) factorNote.textContent = factors.count
+    ? `${factors.count} SPL aktif tersinkron bulan ini`
+    : 'Belum tersedia · tekan Tarik Absen';
 
   const bReady = document.querySelector('[data-lembur-tab="ready"]');
   const bAll = document.querySelector('[data-lembur-tab="all"]');
@@ -10441,9 +10479,10 @@ function renderLemburRequestsList() {
           <div style="min-width:0; flex:1;">
             <div class="lembur-history-title">${escapeHtml(reqRow.title || 'Pengajuan Lembur')}</div>
             <div class="lembur-history-meta">
-              Periode ${escapeHtml(reqRow.periode || '-')} &middot; ${Number(reqRow.total_jam || 0).toFixed(2)} jam (Est. Faktor ${Number(reqRow.total_faktor || 0).toFixed(2)})
+              Periode ${escapeHtml(reqRow.periode || '-')} &middot; ${Number(reqRow.total_jam || 0).toFixed(2)} jam
               ${reqRow.no_registrasi ? ` &middot; ${escapeHtml(reqRow.no_registrasi)}` : ''}
             </div>
+            <div class="lembur-history-factor${reqRow.source === 'BP_ESS' ? ' is-bp' : ''}">${getLemburFactorLabel(reqRow)} <strong>${formatLemburFactor(reqRow.total_faktor)}</strong></div>
           </div>
           <span class="lembur-status-badge ${badgeCls}">
             ${escapeHtml(statusLabel)}

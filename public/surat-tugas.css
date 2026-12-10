@@ -55,6 +55,13 @@
 .lembur-page .lembur-status-dot--done { background:#78d3b9; }
 .lembur-page .lembur-kpi-val { color:#f5f9ff; margin-top:5px; font-size:18px; line-height:1.3; font-weight:600; letter-spacing:-.35px; font-variant-numeric:tabular-nums; }
 .lembur-page .lembur-absen-status { color:#e4f2ff; }
+.lembur-page .lembur-factor-summary { margin:0 0 14px; padding:11px 13px; border:1px solid rgba(164,207,237,.18); border-radius:11px; background:rgba(180,220,250,.06); }
+.lembur-page .lembur-factor-main { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:#d5e7f7; font-size:11px; line-height:1.4; }
+.lembur-page #lembur-kpi-factor { color:#fff; font-size:21px; font-weight:650; line-height:1.2; font-variant-numeric:tabular-nums; }
+.lembur-page #lembur-factor-note { display:block; margin-top:4px; color:#a7bfd4; font-size:10px; line-height:1.4; }
+.lembur-page .lembur-history-factor { display:inline-flex; align-items:baseline; gap:8px; margin-top:7px; font-size:11px; line-height:1.4; color:#68788d; }
+.lembur-page .lembur-history-factor strong { font-size:14px; font-weight:650; color:#253b56; font-variant-numeric:tabular-nums; }
+.lembur-page .lembur-history-factor.is-bp { color:#096791; }
 @media (max-width:360px) {
   .lembur-page .lembur-page-title { font-size:16px; }
   .lembur-page .lembur-hero { padding:16px; }

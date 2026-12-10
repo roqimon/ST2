@@ -17,6 +17,42 @@ function browserFunctions(names, globals = {}) {
   return context;
 }
 
+test('BP factor summary counts only synced active SPL in the selected month without local duplicates', () => {
+  const context = browserFunctions(['getLemburBpFactorSummary']);
+  const items = [{ work_date: '2026-12-07' }];
+  const requests = [
+    { source: 'BP_ESS', ess_lembur_id: '77', status: 'APPROVED', total_faktor: 3.5, items },
+    { source: 'BP_ESS', ess_lembur_id: '77', status: 'APPROVED', total_faktor: 3.5, items },
+    { source: 'BP_ESS', ess_lembur_id: '78', status: 'PENDING', total_faktor: 2, items },
+    { source: 'LOCAL', no_registrasi: '77', status: 'PENDING', total_faktor: 3.5, items },
+    { source: 'BP_ESS', ess_lembur_id: '79', status: 'DECLINED', total_faktor: 8, items },
+    { source: 'BP_ESS', ess_lembur_id: '80', status: 'CANCELED', total_faktor: 8, items },
+    { source: 'BP_ESS', ess_lembur_id: '81', status: 'APPROVED', total_faktor: 9, items: [{ work_date: '2026-11-07' }] },
+    { source: 'BP_ESS', ess_lembur_id: '82', status: 'PENDING', total_faktor: null, items },
+    { source: 'BP_ESS', ess_lembur_id: '83', status: 'PENDING', total_faktor: 4, items: [{ work_date: '2026-12-31' }, { work_date: '2027-01-01' }] },
+  ];
+  const result = context.getLemburBpFactorSummary(requests, '2026-12');
+  assert.equal(result.total, 5.5);
+  assert.equal(result.count, 2);
+});
+
+test('BP factor distinguishes unavailable values from a genuine zero', () => {
+  const context = browserFunctions(['getLemburBpFactorSummary']);
+  assert.equal(context.getLemburBpFactorSummary([], '2026-12').total, null);
+  const result = context.getLemburBpFactorSummary([
+    { source: 'BP_ESS', status: 'APPROVED', total_faktor: 0, items: [{ work_date: '2026-12-07' }] },
+  ], '2026-12');
+  assert.equal(result.total, 0);
+  assert.equal(result.count, 1);
+});
+
+test('history labels BP NET, local estimates and saved values accurately', () => {
+  const context = browserFunctions(['getLemburFactorLabel']);
+  assert.equal(context.getLemburFactorLabel({ source: 'BP_ESS', status: 'APPROVED' }), 'Faktor BP NET');
+  assert.equal(context.getLemburFactorLabel({ source: 'LOCAL', status: 'DRAFT' }), 'Estimasi faktor');
+  assert.equal(context.getLemburFactorLabel({ source: 'LOCAL', status: 'PENDING' }), 'Faktor tersimpan');
+});
+
 function initialData(saved, sts = [{ id: 123 }, { id: 456 }]) {
   const loaded = [];
   const storage = new Map([['st_selected_id', saved]]);
